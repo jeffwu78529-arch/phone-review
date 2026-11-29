@@ -10,7 +10,7 @@
   h2 { font-size: 20px; margin-bottom: 8px; }
   p.tip { font-size: 14px; color: #666; margin-bottom: 16px; }
   textarea { width: 100%; height: 115px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; line-height: 1.5; box-sizing: border-box; resize: none; background: #fafafa; color: #222; }
-  .btn { display: block; width: 100%; padding: 14px; margin-top: 16px; background: #1a73e8; color: #fff; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; }
+  .btn { display: block; width: 100%; padding: 14px; margin-top: 16px; background: #1a73e8; color: #fff; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; text-decoration: none; box-sizing: border-box; }
   .btn-sub { background: #e8f0fe; color: #1a73e8; margin-top: 10px; font-size: 14px; padding: 10px; }
 </style>
 </head>
@@ -18,60 +18,41 @@
   <div class="card">
     <h2>感謝您選擇我們的維修服務！</h2>
     <p class="tip">點擊下方按鈕將自動複製文字並前往 Google 評論<br>（歡迎順手修改成您這次維修的手機型號喔！）</p>
+    
     <textarea id="reviewText">在草屯找手機維修推薦這家！現場換電池速度超快，檢測細心價格透明，推！</textarea>
-    <button class="btn" type="button" onclick="copyAndGo()">📋 一鍵複製並前往留評論</button>
-    <button class="btn btn-sub" type="button" onclick="changeText()">🔄 換一組推薦內容</button>
+    
+    <!-- 請把下面 href="..." 裡面的網址換成你們店的 Google 評論短網址 -->
+    <a id="goBtn" class="btn" href="https://www.google.com/maps/place/Apple%E6%8E%88%E6%AC%8A%E7%B6%93%E9%8A%B7%E5%95%86-%E5%98%89%E6%96%B0%E9%80%9A%E8%A8%8A%E8%8D%89%E5%B1%AF%E6%97%97%E8%89%A6%E5%BA%97/@23.9792305,120.6796918,16z/data=!4m8!3m7!1s0x3469306dce16f239:0x9020c90c485a0e7f!8m2!3d23.9776905!4d120.6827102!9m1!1b1!16s%2Fg%2F11d_xlhsn5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank">📋 一鍵複製並前往留評論</a>
+    
+    <button id="changeBtn" class="btn btn-sub" type="button">🔄 換一組推薦內容</button>
   </div>
 
 <script>
-  // 1. 請在下方引號內替換成你們店的 Google 評論短網址
-  const https://www.google.com/maps/place/Apple%E6%8E%88%E6%AC%8A%E7%B6%93%E9%8A%B7%E5%95%86-%E5%98%89%E6%96%B0%E9%80%9A%E8%A8%8A%E8%8D%89%E5%B1%AF%E6%97%97%E8%89%A6%E5%BA%97/@23.9792305,120.6796918,16z/data=!4m8!3m7!1s0x3469306dce16f239:0x9020c90c485a0e7f!8m2!3d23.9776905!4d120.6827102!9m1!1b1!16s%2Fg%2F11d_xlhsn5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D = "https://g.page/r/你的店家代碼/review";
-
-  // 2. 範本清單（每句前後都要有雙引號，結尾除了最後一句都要有逗號）
-  const templates = [
-    "在草屯找手機維修推薦這家！現場換電池速度超快，檢測細心價格透明，草屯優質店家！",
-    "手機摔到螢幕破裂拿來修，老闆技術很專業，現場維修不用等太久，草屯修手機大推！",
+  var templates = [
+    "在草屯找手機維修推薦這家！現場換電池速度超快，檢測細心價格透明，推！",
+    "手機摔到螢幕破裂拿來修，老闆技術很專業，現場維修不用等太久，南投修手機大推！",
     "原本手機無法開機以為資料沒救了，還好老闆主機板維修功力很強，順利救回資料，價格也很公道！",
     "這家手機維修很實在，不會亂報價，現場檢測很仔細，換完零件後手機又跟新的一樣順！"
   ];
 
-  let currentIndex = 0;
+  var currentIndex = 0;
+  var textArea = document.getElementById("reviewText");
+  var changeBtn = document.getElementById("changeBtn");
+  var goBtn = document.getElementById("goBtn");
 
-  window.onload = function() {
-    const textArea = document.getElementById("reviewText");
-    if (textArea && templates.length > 0) {
-      currentIndex = Math.floor(Math.random() * templates.length);
-      textArea.value = templates[currentIndex];
-    }
-  };
-
-  function changeText() {
-    const textArea = document.getElementById("reviewText");
+  changeBtn.addEventListener("click", function() {
     currentIndex = (currentIndex + 1) % templates.length;
     textArea.value = templates[currentIndex];
-  }
+  });
 
-  function copyAndGo() {
-    const textArea = document.getElementById("reviewText");
+  goBtn.addEventListener("click", function() {
     textArea.select();
     textArea.setSelectionRange(0, 99999);
-    
-    // 優先使用現代剪貼簿 API，失敗則退回傳統 execCommand（相容 LINE 內建瀏覽器）
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(textArea.value).then(() => {
-        alert("已複製評論文字！即將前往 Google 評論，直接「貼上」即可。");
-        window.location.href = https://www.google.com/maps/place/Apple%E6%8E%88%E6%AC%8A%E7%B6%93%E9%8A%B7%E5%95%86-%E5%98%89%E6%96%B0%E9%80%9A%E8%A8%8A%E8%8D%89%E5%B1%AF%E6%97%97%E8%89%A6%E5%BA%97/@23.9792305,120.6796918,16z/data=!4m8!3m7!1s0x3469306dce16f239:0x9020c90c485a0e7f!8m2!3d23.9776905!4d120.6827102!9m1!1b1!16s%2Fg%2F11d_xlhsn5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D;
-      }).catch(() => {
-        document.execCommand("copy");
-        alert("已複製評論文字！即將前往 Google 評論，直接「貼上」即可。");
-        window.location.href = https://www.google.com/maps/place/Apple%E6%8E%88%E6%AC%8A%E7%B6%93%E9%8A%B7%E5%95%86-%E5%98%89%E6%96%B0%E9%80%9A%E8%A8%8A%E8%8D%89%E5%B1%AF%E6%97%97%E8%89%A6%E5%BA%97/@23.9792305,120.6796918,16z/data=!4m8!3m7!1s0x3469306dce16f239:0x9020c90c485a0e7f!8m2!3d23.9776905!4d120.6827102!9m1!1b1!16s%2Fg%2F11d_xlhsn5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D;
-      });
-    } else {
+    try {
       document.execCommand("copy");
-      alert("已複製評論文字！即將前往 Google 評論，直接「貼上」即可。");
-      window.location.href = https://www.google.com/maps/place/Apple%E6%8E%88%E6%AC%8A%E7%B6%93%E9%8A%B7%E5%95%86-%E5%98%89%E6%96%B0%E9%80%9A%E8%A8%8A%E8%8D%89%E5%B1%AF%E6%97%97%E8%89%A6%E5%BA%97/@23.9792305,120.6796918,16z/data=!4m8!3m7!1s0x3469306dce16f239:0x9020c90c485a0e7f!8m2!3d23.9776905!4d120.6827102!9m1!1b1!16s%2Fg%2F11d_xlhsn5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D;
-    }
-  }
+      goBtn.innerText = "✅ 已複製文字！正在開啟評論...";
+    } catch (e) {}
+  });
 </script>
 </body>
 </html>
